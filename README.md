@@ -1,6 +1,6 @@
-# moris`Helper` 1.0.0：總開關、輪盤調整與傳送鏡頭
+# morisHelper 1.0.1：自動補貨與小幫手功能整合
 
-安裝：玩家端換上 morisHelper-1.0.0.jar 並重啟遊戲。伺服器停服備份後，以 morisfolia-helper-cinematic.jar 替換原 Moris 插件，再啟動；這是完整 Moris 插件，不要重複放兩份。
+安裝：玩家端換上 `morisHelper-1.0.1-auto-restock.jar` 並重啟遊戲。若要使用界伏盒自動補貨，伺服器也需要安裝相容的 ServuxFolia 補料協定版本。請不要同時放入舊版與新版小幫手 JAR。
 
 X + F 預設開啟「一般設定」。
 - 啟用小幫手：關閉後，模式輪盤、Shift + G 玩家檢視與容器預覽快捷鍵停用，容器預同步停止，傳送特效也停用；X + F 仍可開啟設定。聊天欄滑鼠按鈕、公告／通知與 Discord 狀態等原有背景功能保留。
