@@ -12,6 +12,7 @@ public final class DiscordPresence {
  private static volatile DiscordRpcTransport connection;
  private static volatile boolean desired,ready,stopped,failed;
  private static volatile long start,connectedAt,lastSent;
+ private static volatile long activitySentAt;
  private static volatile String status="等待連入森友",address="未連線",problem="無";
  private static volatile long acceptedAt;
  private static int ticks;
@@ -35,8 +36,15 @@ public final class DiscordPresence {
    long now=System.currentTimeMillis();
    if(failed){closeConnection();nextConnect=now+15000;failed=false;}
    if(connection==null){if(now<nextConnect)return;nextConnect=now+15000;connect();}
-   if(!ready){if(now-connectedAt>15000){closeConnection();nextConnect=now+15000;}return;}
-   if(now-lastSent>=15000){send(connection,1,PresenceProtocol.activity(ProcessHandle.current().pid(),start,UUID.randomUUID().toString(),true).getBytes(java.nio.charset.StandardCharsets.UTF_8));lastSent=now;}
+   if(!ready){if(now-connectedAt>15000){problem="Discord 握手逾時";status="Discord 握手逾時，15 秒後重試";closeConnection();nextConnect=now+15000;}return;}
+   if(activitySentAt>0&&now-activitySentAt>8000){
+    problem="Discord 未回覆 SET_ACTIVITY";status="Discord 活動確認逾時，15 秒後重試";
+    closeConnection();nextConnect=now+15000;return;
+   }
+   if(activitySentAt==0&&now-lastSent>=15000){
+    send(connection,1,PresenceProtocol.activity(ProcessHandle.current().pid(),start,UUID.randomUUID().toString(),true).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    lastSent=now;activitySentAt=now;status="已送出活動，等待 Discord 確認";
+   }
   }catch(Exception e){problem=e.getClass().getSimpleName()+": "+e.getMessage();status="連線失敗，15 秒後重試";System.err.println("[MorisHelper] Discord RPC: "+problem);closeConnection();nextConnect=System.currentTimeMillis()+15000;}
  }
  private static void connect()throws IOException{
@@ -55,9 +63,9 @@ public final class DiscordPresence {
     if(packet.opcode()!=1)continue;
     JsonObject frame=JsonParser.parseString(packet.text()).getAsJsonObject();
     String event=frame.has("evt")&&!frame.get("evt").isJsonNull()?frame.get("evt").getAsString():"";
-    if(event.equals("READY")){ready=true;acceptedAt=0;status="已握手，等待活動確認";System.out.println("[MorisHelper] Discord Rich Presence connected.");}
-    if(frame.has("cmd")&&frame.get("cmd").getAsString().equals("SET_ACTIVITY")&&event.isEmpty()){acceptedAt=System.currentTimeMillis();status="Discord 已接受活動內容";problem="無";System.out.println("[MorisHelper] Discord SET_ACTIVITY accepted.");}
-    if(event.equals("ERROR")){problem=String.valueOf(frame.get("data"));status="Discord 拒絕活動";System.err.println("[MorisHelper] Discord rejected an RPC request: "+frame.get("data"));failed=true;return;}
+    if(event.equals("READY")){ready=true;acceptedAt=0;activitySentAt=0;problem="無";status="已握手，等待活動確認";System.out.println("[MorisHelper] Discord Rich Presence connected.");}
+    if(frame.has("cmd")&&frame.get("cmd").getAsString().equals("SET_ACTIVITY")&&event.isEmpty()){acceptedAt=System.currentTimeMillis();activitySentAt=0;status="Discord 已接受活動內容";problem="無";System.out.println("[MorisHelper] Discord SET_ACTIVITY accepted.");}
+    if(event.equals("ERROR")){activitySentAt=0;problem=String.valueOf(frame.get("data"));status="Discord 拒絕活動";System.err.println("[MorisHelper] Discord rejected an RPC request: "+frame.get("data"));failed=true;return;}
    }
   }catch(Exception e){if(connection==opened){problem=e.toString();status="Discord 連線中斷";failed=true;}}
  }
@@ -68,7 +76,7 @@ public final class DiscordPresence {
   if(connection==null)return;
   try{if(ready)send(connection,1,PresenceProtocol.activity(ProcessHandle.current().pid(),0,UUID.randomUUID().toString(),false).getBytes(java.nio.charset.StandardCharsets.UTF_8));}catch(Exception ignored){}finally{closeConnection();}
  }
- private static void closeConnection(){DiscordRpcTransport old;synchronized(SESSION){old=connection;connection=null;ready=false;lastSent=0;}if(old!=null)old.close();}
+ private static void closeConnection(){DiscordRpcTransport old;synchronized(SESSION){old=connection;connection=null;ready=false;lastSent=0;activitySentAt=0;}if(old!=null)old.close();}
  public static void stop(){synchronized(SESSION){stopped=true;desired=false;}closeConnection();WORKER.shutdownNow();}
  public static String[] diagnostics(){return new String[]{"伺服器："+address,"Application ID："+PresenceProtocol.APPLICATION_ID,"狀態："+status,"最近錯誤："+problem,acceptedAt>0?"若仍未顯示，請確認 Discord 設定中的活動隱私允許分享活動。":"等待 Discord 回覆 SET_ACTIVITY 結果。"};}
  private DiscordPresence(){}
