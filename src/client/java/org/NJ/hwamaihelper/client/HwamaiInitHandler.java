@@ -23,7 +23,7 @@ public final class HwamaiInitHandler implements IInitializationHandler {
 
         Registry.CONFIG_SCREEN.registerConfigScreenFactory(new ModInfo(
                 MOD_ID,
-                "SenyouHelper",
-                () -> new NJMainScreen(Component.literal("moris`Helper`"))));
+                "morisHelper",
+                () -> new NJMainScreen(Component.literal("morisHelper"))));
     }
 }

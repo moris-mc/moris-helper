@@ -34,7 +34,6 @@ public class NJMainScreen extends GuiConfigsBase {
 
         addNavigationButton(10,52,"一般設定",ConfigTab.GENERAL);
         addNavigationButton(10,76,"快捷鍵",ConfigTab.HOTKEYS);
-        addNavigationButton(10,100,"輪盤設定",ConfigTab.WHEEL);
 
 
     }
@@ -55,7 +54,6 @@ public class NJMainScreen extends GuiConfigsBase {
     public List<ConfigOptionWrapper> getConfigs() {
         return switch (selectedTab) {
             case GENERAL -> ConfigOptionWrapper.createFor(HwamaiMalilibConfig.GENERAL_OPTIONS);
-            case WHEEL -> ConfigOptionWrapper.createFor(HwamaiMalilibConfig.WHEEL_OPTIONS);
             case HOTKEYS -> ConfigOptionWrapper.createFor(HwamaiMalilibConfig.HOTKEY_OPTIONS);
         };
     }
@@ -68,7 +66,6 @@ public class NJMainScreen extends GuiConfigsBase {
     }
 
     private enum ConfigTab {
-        GENERAL, WHEEL,
-        HOTKEYS
+        GENERAL, HOTKEYS
     }
 }

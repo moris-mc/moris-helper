@@ -29,10 +29,10 @@ public final class MalilibInputHandler implements IKeybindProvider {
   Minecraft mc=Minecraft.getInstance();
   if(mc.player==null || mc.gui.screen()!=null) return false;
   if(type!=0&&!GameModeWheelScreen.canUse(mc))return false;
-  GuiBase.openGui(switch(type) { case 0 -> new NJMainScreen(Component.literal("moris`Helper`")); default -> new GameModeWheelScreen(); });
+  GuiBase.openGui(switch(type) { case 0 -> new NJMainScreen(Component.literal("morisHelper")); default -> new GameModeWheelScreen(); });
   return true;
  }
  public void markRegistered() { InputEventHandler.getKeybindManager().updateUsedKeys(); }
  public void addKeysToMap(IKeybindManager m) { for(IHotkey k:HwamaiMalilibConfig.HOTKEY_OPTIONS) m.addKeybindToMap(k.getKeybind()); }
- public void addHotkeys(IKeybindManager m) { m.addHotkeysForCategory("senyouhelper","moris`Helper`",HwamaiMalilibConfig.HOTKEY_OPTIONS); }
+ public void addHotkeys(IKeybindManager m) { m.addHotkeysForCategory("senyouhelper","morisHelper",HwamaiMalilibConfig.HOTKEY_OPTIONS); }
 }

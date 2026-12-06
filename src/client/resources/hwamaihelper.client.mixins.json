@@ -1,5 +1,5 @@
 {
-  "required": true,
+  "required": false,
   "minVersion": "0.8",
   "package": "org.NJ.hwamaihelper.mixin.client",
   "compatibilityLevel": "JAVA_25",
@@ -12,9 +12,11 @@
     "TeleportInputMixin",
     "TeleportMouseMixin",
     "GuiMessageMixin"
+    ,"LitematicaRestockMixin"
+    ,"PrinterRestockMixin"
   ],
   "injectors": {
-    "defaultRequire": 1
+    "defaultRequire": 0
   },
   "overwrites": {
     "requireAnnotations": true
